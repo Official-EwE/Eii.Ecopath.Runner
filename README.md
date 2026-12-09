@@ -20,6 +20,8 @@ Ecotracer in scripted environments.
 Automation run console for EwE. Driven by a JSON run-info file passed on the command line.
 
 [Download the latest automation command reference (PDF)](https://github.com/Official-EwE/Eii.Ecopath.Runner/releases/latest/download/automation-commands.pdf).
+The reference includes the top-level JSON `Configuration` settings. Run `EwERunConsole --docs`
+without a model file to generate `~Documentation\automation-commands.md` locally.
 
 **Usage**
 ```bash
