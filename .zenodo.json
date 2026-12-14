@@ -51,7 +51,15 @@
     },
 	{
       "name": "European Union",
-      "type": "Funder"
+      "type": "Sponsor"
+    },
+	{
+      "name": "Norwegian Institute for Water Research",
+      "type": "Sponsor"
+    },
+	{
+      "name": "Flanders Marine Institute",
+      "type": "Sponsor"
     }
   ],
  "keywords": [
