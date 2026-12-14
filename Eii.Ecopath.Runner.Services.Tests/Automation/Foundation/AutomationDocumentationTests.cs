@@ -1,7 +1,11 @@
 using System;
+using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Eii.Ecopath.Runner.Datamodel.RunInstructions;
+using Eii.Ecopath.Runner.Datamodel.Utilities;
 using Eii.Ecopath.Runner.Services.Automation;
 using FluentAssertions;
 using Xunit;
@@ -30,6 +34,13 @@ namespace Eii.Ecopath.Runner.Services.Tests.Automation.Foundation
             {
                 string row = configuration.Split('\n').Single(line => line.StartsWith($"| `{property.Name}` |", StringComparison.Ordinal));
                 row.Should().Contain($"`{property.Value.GetRawText()}`");
+                PropertyInfo modelProperty = typeof(EwEConfiguration).GetProperties().Single(p =>
+                    (p.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? p.Name) == property.Name);
+                DescriptionAttribute? description = modelProperty.GetCustomAttribute<DescriptionAttribute>();
+                description.Should().NotBeNull($"{property.Name} needs a description for the generated reference");
+                row.Should().Contain(description!.Description);
+                if (modelProperty.GetCustomAttribute<JsonConverterAttribute>()?.ConverterType == typeof(JsonStringOrNumberConverter))
+                    row.Should().Contain("| string or number |");
             }
             configuration.Should().NotContain("`WorkFolder`");
             configuration.Should().Contain("case-sensitive").And.Contain("not used by the runner");
@@ -49,14 +60,7 @@ namespace Eii.Ecopath.Runner.Services.Tests.Automation.Foundation
 
             // Assert
             instructions.Should().NotBeNull();
-            instructions!.Configuration.ModelFile.Should().Be("AnchovyBay.eiixml");
-            instructions.Configuration.ExtDataConfigFile.Should().Be("AnchovyBay_drivers.xml");
-            instructions.Configuration.SaveWithHeader.Should().BeTrue();
-            instructions.Configuration.EcosimScenario.Should().Be("New Ecosim scenario");
-            instructions.Configuration.EcosimTimeseries.Should().Be("1");
-            instructions.Configuration.EcospaceScenario.Should().Be("BayOfAnchovies");
-            instructions.Configuration.EcotracerScenario.Should().BeEmpty();
-            instructions.Configuration.RunYears.Should().Be(50);
+            JsonSerializer.Serialize(instructions!.Configuration).Should().Be(JsonSerializer.Serialize(new EwEConfiguration()));
         }
     }
 }
