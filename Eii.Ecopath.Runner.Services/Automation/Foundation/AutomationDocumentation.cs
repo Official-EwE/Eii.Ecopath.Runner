@@ -1,6 +1,11 @@
-﻿using System.ComponentModel;
+﻿using Eii.Ecopath.Runner.Datamodel.RunInstructions;
+using Eii.Ecopath.Runner.Datamodel.Utilities;
+using System.ComponentModel;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Eii.Ecopath.Runner.Services.Automation
 {
@@ -24,35 +29,7 @@ namespace Eii.Ecopath.Runner.Services.Automation
             var sb = new StringBuilder();
             sb.AppendLine("# EwE Runner \u2014 Automation Commands");
             sb.AppendLine();
-            sb.AppendLine("## Configuration");
-            sb.AppendLine();
-            sb.AppendLine("The top-level `Configuration` object specifies the model and general run settings. For example:");
-            sb.AppendLine();
-            sb.AppendLine("```json");
-            sb.AppendLine("{");
-            sb.AppendLine("  \"Configuration\": {");
-            sb.AppendLine("    \"ModelFile\": \"AnchovyBay.eiixml\",");
-            sb.AppendLine("    \"ExtDataConfigFile\": \"AnchovyBay_drivers.xml\",");
-            sb.AppendLine("    \"SaveWithHeader\": true,");
-            sb.AppendLine("    \"EcosimScenario\": \"New Ecosim scenario\",");
-            sb.AppendLine("    \"EcosimTimeseries\": 1,");
-            sb.AppendLine("    \"EcospaceScenario\": \"BayOfAnchovies\",");
-            sb.AppendLine("    \"EcotracerScenario\": \"\",");
-            sb.AppendLine("    \"RunYears\": 50");
-            sb.AppendLine("  }");
-            sb.AppendLine("}");
-            sb.AppendLine("```");
-            sb.AppendLine();
-            sb.AppendLine("| Property | JSON type | Default | Description |");
-            sb.AppendLine("|---|---|---|---|");
-            sb.AppendLine("| `ModelFile` | string | `\"\"` | Model file to load; a valid file is required. |");
-            sb.AppendLine("| `ExtDataConfigFile` | string | `\"\"` | Optional external spatial-temporal data configuration file. |");
-            sb.AppendLine("| `SaveWithHeader` | boolean | `false` | Include contextual file headers in saved output. |");
-            sb.AppendLine("| `EcosimScenario` | string or integer | `\"\"` | Ecosim scenario name or one-based index. An empty value or non-positive index skips Ecosim and Ecospace. |");
-            sb.AppendLine("| `EcosimTimeseries` | string or integer | `\"\"` | Ecosim time series dataset name or one-based index. An empty value or non-positive index loads no dataset. |");
-            sb.AppendLine("| `EcospaceScenario` | string or integer | `\"\"` | Ecospace scenario name or one-based index. An empty value or non-positive index skips Ecospace. Ecosim must also run. |");
-            sb.AppendLine("| `EcotracerScenario` | string or integer | `\"\"` | Ecotracer scenario name or one-based index. Currently accepted but not used by the runner. |");
-            sb.AppendLine("| `RunYears` | integer | `-1` | A positive value overrides the Ecosim and Ecospace run duration in years; otherwise each scenario's configured duration is used. |");
+            AppendConfigurationDocs(sb);
             sb.AppendLine();
             sb.AppendLine("Scenario and dataset names are case-sensitive. Numeric identifiers may also be supplied as strings; `-1` skips the corresponding scenario or dataset. An unrecognized name is reported and treated as unselected.");
             sb.AppendLine("For the console, relative input paths are resolved from the directory containing the run-info JSON file. The output folder is supplied separately with `--output`.");
@@ -76,6 +53,48 @@ namespace Eii.Ecopath.Runner.Services.Automation
             sb.AppendLine();
             AppendNodeDocs(sb, typeof(EwERootNode), "", 3, []);
             return sb.ToString();
+        }
+
+        static void AppendConfigurationDocs(StringBuilder sb)
+        {
+            var configuration = new EwEConfiguration();
+            var options = new JsonSerializerOptions { TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
+            JsonElement defaults = JsonSerializer.SerializeToElement(configuration, options);
+            JsonTypeInfo typeInfo = options.GetTypeInfo(typeof(EwEConfiguration));
+
+            sb.AppendLine("## Configuration");
+            sb.AppendLine();
+            sb.AppendLine("The top-level `Configuration` object specifies the model and general run settings. This template shows the defaults; supply a valid model file before running:");
+            sb.AppendLine();
+            sb.AppendLine("```json");
+            sb.AppendLine(JsonSerializer.Serialize(new { Configuration = configuration }, new JsonSerializerOptions { WriteIndented = true }));
+            sb.AppendLine("```");
+            sb.AppendLine();
+            sb.AppendLine("| Property | JSON type | Default | Description |");
+            sb.AppendLine("|---|---|---|---|");
+
+            foreach (JsonPropertyInfo property in typeInfo.Properties.Where(p => p.Get != null && p.Set != null))
+            {
+                JsonElement defaultValue = defaults.TryGetProperty(property.Name, out JsonElement value)
+                    ? value
+                    : JsonSerializer.SerializeToElement(property.Get!(configuration), property.PropertyType, options);
+                var attributes = property.AttributeProvider;
+                string description = attributes?.GetCustomAttributes(typeof(DescriptionAttribute), true)
+                    .OfType<DescriptionAttribute>().FirstOrDefault()?.Description ?? "";
+                bool stringOrNumber = attributes?.GetCustomAttributes(typeof(JsonConverterAttribute), true)
+                    .OfType<JsonConverterAttribute>().Any(a => a.ConverterType == typeof(JsonStringOrNumberConverter)) == true;
+                string jsonType = stringOrNumber ? "string or number" : defaultValue.ValueKind switch
+                {
+                    JsonValueKind.String => "string",
+                    JsonValueKind.True or JsonValueKind.False => "boolean",
+                    JsonValueKind.Number when property.PropertyType == typeof(int) || property.PropertyType == typeof(long) => "integer",
+                    JsonValueKind.Number => "number",
+                    JsonValueKind.Array => "array",
+                    JsonValueKind.Object => "object",
+                    _ => property.PropertyType.Name
+                };
+                sb.AppendLine($"| `{property.Name}` | {jsonType} | `{defaultValue.GetRawText()}` | {description} |");
+            }
         }
 
         // Walk declared methods on the type AND its base chain up to (but not

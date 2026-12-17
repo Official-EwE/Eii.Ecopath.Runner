@@ -1,4 +1,5 @@
 ﻿using Eii.Ecopath.Runner.Datamodel.Utilities;
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
@@ -25,6 +26,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// The name of the model.eiixml file to load.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("Model file to load; a valid file is required.")]
         public string ModelFile { get; set; } = string.Empty;
 
         // --------------------------------------------------------------------
@@ -32,6 +34,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// The file to load external spatial temporal data from.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("Optional external spatial-temporal data configuration file.")]
         public string ExtDataConfigFile { get; set; } = string.Empty;
 
         // --------------------------------------------------------------------
@@ -39,6 +42,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// an contextual file header.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("Include contextual file headers in saved output.")]
         public bool SaveWithHeader { get; set; } = false;
 
         // --------------------------------------------------------------------
@@ -46,6 +50,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// One-based index or the name of the Ecosim scenario to load.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("Ecosim scenario name or one-based index. An empty value or non-positive index skips Ecosim and Ecospace.")]
         [JsonConverter(typeof(JsonStringOrNumberConverter))]
         public string EcosimScenario { get; set; } = string.Empty;
 
@@ -54,6 +59,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// One-based index or the name of the Ecosim time series dataset to load.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("Ecosim time series dataset name or one-based index. An empty value or non-positive index loads no dataset.")]
         [JsonConverter(typeof(JsonStringOrNumberConverter))]
         public string EcosimTimeseries { get; set; } = string.Empty;
 
@@ -62,6 +68,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// One-based index or the name of the Ecospace scenario to load.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("Ecospace scenario name or one-based index. An empty value or non-positive index skips Ecospace. Ecosim must also run.")]
         [JsonConverter(typeof(JsonStringOrNumberConverter))]
         public string EcospaceScenario { get; set; } = string.Empty;
 
@@ -70,6 +77,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// One-based index or the name of the Ecotracer scenario to load.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("Ecotracer scenario name or one-based index. Currently accepted but not used by the runner.")]
         [JsonConverter(typeof(JsonStringOrNumberConverter))]
         public string EcotracerScenario { get; set; } = string.Empty;
 
@@ -79,6 +87,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// years is used.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("A positive value overrides the Ecosim and Ecospace run duration in years; otherwise each scenario's configured duration is used.")]
         public int RunYears { get; set; } = -1;
 
         // --------------------------------------------------------------------
