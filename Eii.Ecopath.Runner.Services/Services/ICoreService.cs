@@ -31,6 +31,7 @@ namespace Eii.Ecopath.Runner.Services.Runtime
 
         int nGroups { get; }
         int nFleets { get; }
+        int nSamples { get; }
         int nEcosimScenarios { get; }
         int nEcosimTimeSeriesDatasets { get; }
         int nEcospaceScenarios { get; }
@@ -97,6 +98,7 @@ namespace Eii.Ecopath.Runner.Services.Runtime
         #region Load operations
 
         bool LoadModel(string modelFile);
+        bool LoadSample(int iSample);
         bool LoadEcosimScenario(int iScenario);
         bool LoadEcospaceScenario(int iScenario);
         bool LoadTimeSeries(int iDataset);

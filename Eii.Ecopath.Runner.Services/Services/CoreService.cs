@@ -1,5 +1,7 @@
 ﻿using EwECore;
+using EwECore.Samples;
 using EwECore.SpatialData;
+using System.Diagnostics;
 
 namespace Eii.Ecopath.Runner.Services.Runtime
 {
@@ -58,6 +60,7 @@ namespace Eii.Ecopath.Runner.Services.Runtime
 
         public int nGroups => Core.nGroups;
         public int nFleets => Core.nFleets;
+        public int nSamples => Core.SampleManager().nSamples;
         public int nEcosimScenarios => Core.nEcosimScenarios;
         public int nEcosimTimeSeriesDatasets => Core.nTimeSeriesDatasets;
         public int nEcospaceScenarios => Core.nEcospaceScenarios;
@@ -125,6 +128,15 @@ namespace Eii.Ecopath.Runner.Services.Runtime
         #region Load operations
 
         public bool LoadModel(string modelFile) => Core.LoadModel(modelFile);
+        public bool LoadSample(int iSample)
+        {
+            cEcopathSampleManager man = Core.SampleManager();
+            Debug.Assert(man != null); // Should never be null, but just in case
+            var sam = man.Sample(iSample);
+            if (sam == null) return false;
+            return man.Load(sam, true);
+        }
+
         public bool LoadEcosimScenario(int iScenario) => Core.LoadEcosimScenario(iScenario);
         public bool LoadEcospaceScenario(int iScenario) => Core.LoadEcospaceScenario(iScenario);
         public bool LoadTimeSeries(int iDataset) => Core.LoadTimeSeries(iDataset);

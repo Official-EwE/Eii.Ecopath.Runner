@@ -181,6 +181,18 @@ namespace Eii.Ecopath.Runner.Services.Runtime
             Console.WriteLine("Loaded EwE model '{0}'", _coreService.ModelName);
             _logger.LogInformation("Loaded EwE model '{ModelName}'", _coreService.ModelName);
 
+            if (EwEConfig.Sample > 0)
+            {
+                if (!_coreService.LoadSample(EwEConfig.Sample))
+                {
+                    Console.WriteLine("! Failed to load Ecosampler sample #{0}", EwEConfig.Sample);
+                    _logger.LogWarning("Failed to load Ecosampler sample #{Sample}", EwEConfig.Sample);
+                    return false;
+                }
+                Console.WriteLine("Loaded Ecosampler sample #{0}", EwEConfig.Sample);
+                _logger.LogInformation("Loaded Ecosampler sample #{Sample}", EwEConfig.Sample);
+            }
+
             // STDF config file
             if (!string.IsNullOrEmpty(EwEConfig.ExtDataConfigFile))
             {

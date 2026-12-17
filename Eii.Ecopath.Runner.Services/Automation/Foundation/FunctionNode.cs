@@ -51,7 +51,7 @@ namespace Eii.Ecopath.Runner.Services.Automation
             var floatArray = points.Select(x => (float)Convert.ChangeType(x, typeof(float))).ToArray();
             this.Shape.LockUpdates();
             setpoints(floatArray, false);
-            this.Shape.UnlockUpdates();
+            this.Shape.UnlockUpdates(true);
             return true;
         }
 
@@ -70,7 +70,7 @@ namespace Eii.Ecopath.Runner.Services.Automation
             var floatArray = points.Select(x => (float)Convert.ChangeType(x, typeof(float))).ToArray();
             this.Shape.LockUpdates();
             setpoints(floatArray, true);
-            this.Shape.UnlockUpdates();
+            this.Shape.UnlockUpdates(true);
             return true;
         }
 
@@ -147,10 +147,16 @@ namespace Eii.Ecopath.Runner.Services.Automation
             int n = points.Length;
             if (n == 0) return false;
 
-            int iMax = bRepeat ? this.Shape.nPoints : Math.Min(n, this.Shape.nPoints);
+            int m = this.Shape.nPoints;
+            int iMax = bRepeat ? m : Math.Min(n, m);
+            var arr = new float[m];
+            Array.Copy(this.Shape.ShapeData, arr, m);
 
             for (int i = 0; i < iMax; i++)
-                this.Shape.set_ShapeData(i, points[i % n]);
+                arr[i] = points[i % n];
+
+            this.Shape.ShapeData = arr;
+
             return true;
         }
 
