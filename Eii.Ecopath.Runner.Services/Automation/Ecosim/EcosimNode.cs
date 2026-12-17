@@ -139,19 +139,17 @@ namespace Eii.Ecopath.Runner.Services.Automation
 
         #endregion // Environmental responses
 
-        //#region // Other mortality
+        #region // Other mortality
 
         //public MortResponseFunction? mortalityresponse(int iIndex)
         //{
         //    cEcosimMortalityResponseManager man = this.Core.EcosimMortalityResponseManager;
-
-        //    if (iIndex < 0) return null;
-        //    if (iIndex > man.nInputData) return null;
-
-        //    return new MortResponseFunction(CoreService, man.get_InputData(iIndex), Logger);
+        //    cShapeData? shape = FindShape(name, man.Shapes, Logger, "Environmental Response Shape");
+        //    if (shape == null) return null;
+        //    return new EnvResponseFunctionNode(CoreService, (cEnviroResponseFunction)shape, Logger);
         //}
 
-        //#endregion // Other mortality
+        #endregion // Other mortality
 
         #region Vulnerabilities
 

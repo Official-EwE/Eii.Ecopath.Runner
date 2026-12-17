@@ -75,9 +75,17 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
 
         // --------------------------------------------------------------------
         /// <summary>
-        /// The number of years to run for.
+        /// The number of years to run for. If -1, then the default number of 
+        /// years is used.
         /// </summary>
         // --------------------------------------------------------------------
         public int RunYears { get; set; } = -1;
+
+        // --------------------------------------------------------------------
+        /// <summary>
+        /// The Ecosampler sample to load, if any. If -1, then no sample is loaded.
+        /// </summary>
+        // --------------------------------------------------------------------
+        public int Sample { get; set; } = -1;
     }
 }
