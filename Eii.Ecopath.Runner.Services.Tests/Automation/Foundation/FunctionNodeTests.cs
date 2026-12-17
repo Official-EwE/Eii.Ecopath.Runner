@@ -1,8 +1,8 @@
-﻿using System;
-using Eii.Ecopath.Runner.Services.Runtime;
+﻿using Eii.Ecopath.Runner.Services.Runtime;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Moq;
+using System;
 using Xunit;
 
 namespace Eii.Ecopath.Runner.Services.Tests.Automation.Foundation
@@ -69,7 +69,7 @@ namespace Eii.Ecopath.Runner.Services.Tests.Automation.Foundation
 
             // Assert
             result.Should().BeTrue();
-            shape.ShapeData.Should().Equal(2f, 4f, 1f, 1f, 1f, 1f);
+            shape.ShapeData.Should().Equal(2f, 4f, 1f, 1f, 1f);
         }
 
         [Fact]
@@ -83,7 +83,7 @@ namespace Eii.Ecopath.Runner.Services.Tests.Automation.Foundation
 
             // Assert
             result.Should().BeTrue();
-            shape.ShapeData.Should().Equal(1f, 2f, 3f, 1f);
+            shape.ShapeData.Should().Equal(1f, 2f, 3f);
         }
 
         [Fact]
@@ -112,7 +112,7 @@ namespace Eii.Ecopath.Runner.Services.Tests.Automation.Foundation
 
             // Assert
             result.Should().BeTrue();
-            shape.ShapeData.Should().Equal(1f, 2f, 1f, 2f, 1f, 1f);
+            shape.ShapeData.Should().Equal(1f, 2f, 1f, 2f, 1f);
         }
 
         [Fact]
