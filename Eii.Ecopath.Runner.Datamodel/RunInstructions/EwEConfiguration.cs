@@ -95,6 +95,7 @@ namespace Eii.Ecopath.Runner.Datamodel.RunInstructions
         /// The Ecosampler sample to load, if any. If -1, then no sample is loaded.
         /// </summary>
         // --------------------------------------------------------------------
+        [Description("The one-based index of the Ecosampler-generated sample to load. The default is -1, which means no sample is to be loaded.")]
         public int Sample { get; set; } = -1;
     }
 }
